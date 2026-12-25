@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.DS_Store
+.vscode/
+datasets/raw/*
+datasets/processed/*
+backend/python-engine/reports/*
+!datasets/raw/.gitkeep
+!datasets/processed/.gitkeep
+!backend/python-engine/reports/.gitkeep
+
+# Local backup files
+*_backup.py
+*_backup.json
+*_backup.txt
+*_before_*.py
