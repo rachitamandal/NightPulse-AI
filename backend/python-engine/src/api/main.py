@@ -438,8 +438,8 @@ def get_drilldown(
     try:
         data = load_drilldown_data()
 
-        orders = data["orders"].copy()
-        stores = data["stores"].copy()
+        orders = data["orders"]
+        stores = data["stores"]
 
         # Available filter options.
         available_cities = sorted(
@@ -493,7 +493,7 @@ def get_drilldown(
                 city = selected_store["city"]
 
         # Apply cascading filters.
-        filtered = orders.copy()
+        filtered = orders
 
         if city is not None:
             filtered = filtered[filtered["city"] == city]
@@ -791,3 +791,5 @@ def ask_nightpulse(request: AskRequest):
 
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc))
+
+
