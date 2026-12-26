@@ -94,20 +94,19 @@ RULES:
             return answer
 
         except urllib.error.HTTPError as exc:
-            if exc.code == 429:
-                raise RuntimeError(
-                    "Gemini free-tier rate limit reached. Please try later."
-                ) from None
-
-            if exc.code == 503:
-                raise RuntimeError(
-                    "Gemini is temporarily unavailable. Please try again later."
-                ) from None
+            error_body = exc.read().decode("utf-8", errors="replace")
+            try:
+                error_data = json.loads(error_body)
+                error_message = error_data.get("error", {}).get("message", "")
+                error_status = error_data.get("error", {}).get("status", "")
+            except json.JSONDecodeError:
+                error_message = error_body[:500]
+                error_status = ""
 
             raise RuntimeError(
-                f"Gemini API request failed (HTTP {exc.code})."
+                f"Gemini API error: HTTP {exc.code} "
+                f"{error_status}: {error_message[:500]}"
             ) from None
-
         except urllib.error.URLError:
             raise RuntimeError(
                 "Could not connect to Gemini. Check the network and try again."
