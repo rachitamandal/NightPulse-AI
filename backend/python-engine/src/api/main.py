@@ -155,6 +155,16 @@ def load_drilldown_data():
     delivered["created_at"] = parse_ist(delivered["created_at"])
     delivered, _ = canonicalize_delivered_orders(delivered)
 
+    # Release source-only columns after duplicate validation.
+    unused_columns = [
+        c for c in [
+            "rider_id", "status", "promo_code", "is_test",
+            "source_system", "source_systems"
+        ]
+        if c in delivered.columns
+    ]
+    delivered.drop(columns=unused_columns, inplace=True)
+
     if delivered["created_at"].isna().any():
         raise ValueError("Invalid timestamps found in delivered orders.")
 
