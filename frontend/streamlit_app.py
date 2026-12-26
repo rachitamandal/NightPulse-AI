@@ -8,7 +8,12 @@ import plotly.graph_objects as go
 # CONFIGURATION
 # ==================================================
 
-BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8000").rstrip("/")
+try:
+    BACKEND_URL = st.secrets["BACKEND_URL"]
+except Exception:
+    BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8000")
+
+BACKEND_URL = str(BACKEND_URL).rstrip("/")
 API_URL = f"{BACKEND_URL}/api/v1/analytics"
 DRILLDOWN_API_URL = f"{BACKEND_URL}/api/v1/drilldown"
 
@@ -1265,6 +1270,7 @@ elif page == "Ask NightPulse AI":
 st.divider()
 st.caption("🌙 NightPulse AI | Business Intelligence & Decision Platform")
 st.caption("Python Analytics Engine â€¢ FastAPI â€¢ Streamlit â€¢ Plotly")
+
 
 
 
