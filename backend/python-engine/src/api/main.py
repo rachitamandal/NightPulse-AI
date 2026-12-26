@@ -1,4 +1,4 @@
-
+﻿
 """
 NightPulse AI - FastAPI Service
 Exposes validated analytics reports through REST API.
@@ -13,6 +13,9 @@ import pandas as pd
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+from src.ai.base_agent import BaseAgent
 
 from src.analytics.analytics_engine import (
     LAUNCH_DATE,
@@ -748,3 +751,43 @@ def get_single_answer(question_id: str):
         "question_id": question_id,
         "result": answers[question_id],
     }
+
+
+# --------------------------------------------------
+# ASK NIGHTPULSE AI
+# --------------------------------------------------
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+
+
+@app.post("/api/v1/ask")
+def ask_nightpulse(request: AskRequest):
+    report = load_analytics_report()
+
+    analytics_context = {
+        "project": report.get("project", {}),
+        "analysis_window": report.get("analysis_window", {}),
+        "validation": report.get("validation", {}),
+        "answers": report.get("answers", {}),
+        "methodology_notes": report.get("methodology_notes", {}),
+    }
+
+    try:
+        agent = BaseAgent()
+        answer = agent.ask(
+            question=request.question,
+            analytics_context=analytics_context,
+        )
+
+        return {
+            "project": "NightPulse AI",
+            "question": request.question,
+            "answer": answer,
+        }
+
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))

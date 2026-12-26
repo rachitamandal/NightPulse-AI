@@ -1,4 +1,4 @@
-import os
+﻿import os
 import requests
 import streamlit as st
 import plotly.express as px
@@ -347,6 +347,7 @@ with st.sidebar:
             "Profitability Dashboard",
             "Experiment Analysis",
             "Data Quality",
+            "Ask NightPulse AI",
         ],
     )
     st.divider()
@@ -446,7 +447,7 @@ if page == "Executive Overview":
             metric_card(*item)
 
     st.divider()
-    st.subheader("🏙️ City-wise Net GMV")
+    st.subheader("ðŸ™ï¸ City-wise Net GMV")
 
     if q2:
         fig = px.bar(
@@ -750,7 +751,7 @@ A negative final contribution does not mean each night order is intrinsically un
 
         st.caption(
             "Night-store fixed costs are allocated equally "
-            "across 00:00–04:00 for hourly reporting."
+            "across 00:00â€“04:00 for hourly reporting."
         )
 
         # Hourly order volume
@@ -991,7 +992,7 @@ A negative final contribution does not mean each night order is intrinsically un
 
             st.caption(
                 "Fixed night-store costs include zero-order store-nights. "
-                "Hourly allocation is divided equally across 00:00–03:00. "
+                "Hourly allocation is divided equally across 00:00â€“03:00. "
                 "Repeat rate is calculated within the selected data segment."
             )
 
@@ -1111,7 +1112,7 @@ elif page == "Experiment Analysis":
 # ==================================================
 
 elif page == "Data Quality":
-    st.subheader("🛡️ Data Quality & Validation")
+    st.subheader("ðŸ›¡ï¸ Data Quality & Validation")
     st.caption("Monitor the reliability of your analytics data.")
 
     q10 = answer(answers, "Q10_duplicate_order_rows_removed")
@@ -1152,9 +1153,109 @@ elif page == "Data Quality":
 
     if isinstance(notes, list):
         for note in notes:
-            st.write(f"• {note}")
+            st.write(f"â€¢ {note}")
     else:
         st.write(notes)
+
+
+# ==================================================
+# ASK NIGHTPULSE AI
+# ==================================================
+
+elif page == "Ask NightPulse AI":
+    st.title("Ask NightPulse AI")
+    st.caption(
+        "Your AI business analyst — ask questions about "
+        "night operations, profitability, experiments and growth."
+    )
+
+    st.info(
+        "Answers are generated using NightPulse's verified analytics report. "
+        "AI recommendations are decision support, not a substitute for "
+        "business validation."
+    )
+
+    suggested_questions = [
+        "Why are night operations unprofitable after store costs?",
+        "Which city needs the most attention at night?",
+        "Which night hours are most profitable?",
+        "Should we continue free delivery at night?",
+        "What are your top 3 CFO recommendations?",
+    ]
+
+    st.markdown("#### Try asking")
+
+    cols = st.columns(2)
+    for index, question in enumerate(suggested_questions):
+        with cols[index % 2]:
+            if st.button(question, key=f"ask_suggestion_{index}", use_container_width=True):
+                st.session_state["nightpulse_pending_question"] = question
+
+    if "nightpulse_chat_history" not in st.session_state:
+        st.session_state["nightpulse_chat_history"] = []
+
+    for message in st.session_state["nightpulse_chat_history"]:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
+
+    user_question = st.chat_input(
+        "Ask NightPulse AI anything about your business..."
+    )
+
+    pending_question = st.session_state.pop(
+        "nightpulse_pending_question", None
+    )
+
+    question = user_question or pending_question
+
+    if question:
+        st.session_state["nightpulse_chat_history"].append(
+            {"role": "user", "content": question}
+        )
+
+        with st.chat_message("user"):
+            st.markdown(question)
+
+        with st.chat_message("assistant"):
+            with st.spinner("NightPulse AI is analysing your business data..."):
+                try:
+                    response = requests.post(
+                        f"{BACKEND_URL}/api/v1/ask",
+                        json={"question": question},
+                        timeout=90,
+                    )
+                    response.raise_for_status()
+                    result = response.json()
+                    ai_answer = result.get(
+                        "answer", "No answer was returned."
+                    )
+                    st.markdown(ai_answer)
+
+                except requests.exceptions.HTTPError:
+                    try:
+                        error_detail = response.json().get(
+                            "detail", "AI request failed."
+                        )
+                    except Exception:
+                        error_detail = "AI service returned an error."
+                    ai_answer = f"**AI service error:** {error_detail}"
+                    st.error(ai_answer)
+
+                except requests.exceptions.Timeout:
+                    ai_answer = (
+                        "The AI request timed out. Please try again."
+                    )
+                    st.warning(ai_answer)
+
+                except requests.exceptions.RequestException:
+                    ai_answer = (
+                        "Could not connect to the NightPulse AI backend."
+                    )
+                    st.error(ai_answer)
+
+        st.session_state["nightpulse_chat_history"].append(
+            {"role": "assistant", "content": ai_answer}
+        )
 
 
 # ==================================================
@@ -1163,6 +1264,9 @@ elif page == "Data Quality":
 
 st.divider()
 st.caption("🌙 NightPulse AI | Business Intelligence & Decision Platform")
-st.caption("Python Analytics Engine • FastAPI • Streamlit • Plotly")
+st.caption("Python Analytics Engine â€¢ FastAPI â€¢ Streamlit â€¢ Plotly")
+
+
+
 
 
