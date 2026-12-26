@@ -1,4 +1,4 @@
-﻿
+
 """
 NightPulse AI - FastAPI Service
 Exposes validated analytics reports through REST API.
@@ -186,16 +186,20 @@ def load_drilldown_data():
         delivered["customer_id"].astype(str).str.strip()
     )
 
-    delivered = delivered.merge(
-        experiment[["customer_id", "experiment_group", "assigned_at"]],
-        on="customer_id",
-        how="left",
-        validate="many_to_one",
-    )
+    # Map experiment fields without creating a full-size merged DataFrame.
+    experiment_lookup = experiment.set_index("customer_id")
 
     delivered["experiment_group"] = (
-        delivered["experiment_group"].fillna("not_assigned")
+        delivered["customer_id"]
+        .map(experiment_lookup["experiment_group"])
+        .fillna("not_assigned")
     )
+
+    delivered["assigned_at"] = delivered["customer_id"].map(
+        experiment_lookup["assigned_at"]
+    )
+
+    del experiment_lookup
 
     # Attribute refunds to their original delivered orders.
     refunds["original_order_id"] = (

@@ -118,17 +118,14 @@ def canonicalize_delivered_orders(
         if column not in ["order_id", "source_system"]
     ]
 
-    duplicate_rows = delivered[
-        delivered.duplicated("order_id", keep=False)
-    ]
+    duplicate_mask = delivered.duplicated("order_id", keep=False)
+    duplicate_rows = delivered.loc[duplicate_mask]
 
-    duplicate_ids = int(
-        duplicate_rows["order_id"].nunique()
-    )
+    duplicate_ids = int(duplicate_rows["order_id"].nunique())
 
     cross_source_duplicate_ids = 0
 
-    if "source_system" in delivered.columns:
+    if "source_system" in delivered.columns and not duplicate_rows.empty:
         cross_source_duplicate_ids = int(
             duplicate_rows.groupby("order_id")["source_system"]
             .nunique()
@@ -136,7 +133,8 @@ def canonicalize_delivered_orders(
             .sum()
         )
 
-    business_variants = delivered[
+    # Validate business conflicts only among duplicated order IDs.
+    business_variants = duplicate_rows[
         ["order_id"] + business_columns
     ].drop_duplicates()
 
@@ -151,26 +149,35 @@ def canonicalize_delivered_orders(
             + ", ".join(map(str, conflicting_ids[:10]))
         )
 
+    # Build source-system labels only for duplicated IDs.
     if "source_system" in delivered.columns:
-        source_map = delivered.groupby("order_id")[
-            "source_system"
-        ].agg(
-            lambda values: " | ".join(
-                sorted(set(values.dropna().astype(str)))
+        if not duplicate_rows.empty:
+            source_map = duplicate_rows.groupby("order_id")[
+                "source_system"
+            ].agg(
+                lambda values: " | ".join(
+                    sorted(set(values.dropna().astype(str)))
+                )
             )
-        )
-
-        delivered = delivered.copy()
-        delivered["source_systems"] = delivered["order_id"].map(
-            source_map
-        )
+            mapped_sources = delivered["order_id"].map(source_map)
+            original_sources = (
+                delivered["source_system"].astype("string").fillna("")
+            )
+            delivered["source_systems"] = mapped_sources.fillna(
+                original_sources
+            )
+        else:
+            delivered["source_systems"] = (
+                delivered["source_system"].astype("string").fillna("")
+            )
 
     original_rows = len(delivered)
 
-    delivered = delivered.drop_duplicates(
+    delivered.drop_duplicates(
         subset=["order_id"],
-        keep="first"
-    ).copy()
+        keep="first",
+        inplace=True
+    )
 
     duplicate_rows_collapsed = original_rows - len(delivered)
 
