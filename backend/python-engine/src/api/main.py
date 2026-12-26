@@ -127,9 +127,15 @@ def load_drilldown_data():
             raise FileNotFoundError(f"Required file not found: {path}")
 
     delivered = pd.read_csv(
-        PROCESSED_DIR / "delivered_orders.csv",
-        low_memory=False
-    )
+    PROCESSED_DIR / "delivered_orders.csv",
+    low_memory=False,
+    dtype={
+        "city": "category",
+        "source_system": "category",
+        "status": "category",
+        "promo_code": "category",
+    },
+)
 
     refunds = pd.read_csv(
         PROCESSED_DIR / "refund_records.csv",
@@ -341,10 +347,33 @@ def load_drilldown_data():
         delivered["rider_cost"] + delivered["packaging_cost"]
     )
 
+    required_order_columns = [
+        "created_at",
+        "customer_id",
+        "store_id",
+        "city",
+        "hour",
+        "order_date",
+        "week_start",
+        "experiment_group",
+        "assigned_at",
+        "gmv",
+        "refund_gmv",
+        "discount",
+        "delivery_fee",
+        "net_revenue_after_refunds",
+        "rider_cost",
+        "packaging_cost",
+        "delivered_minutes",
+        "promised_minutes",
+    ]
+
     launch_orders = delivered.loc[
-        delivered["since_launch"]
+        delivered["since_launch"],
+        required_order_columns
     ].copy()
 
+    del delivered
     if launch_orders.empty:
         raise ValueError("No delivered orders found since launch.")
 
@@ -635,7 +664,7 @@ def get_drilldown(
             repeat_rate = 0.0
 
         # Cascading store options.
-        available_stores = stores.copy()
+        available_stores = stores
 
         if city is not None:
             available_stores = available_stores[
@@ -791,5 +820,6 @@ def ask_nightpulse(request: AskRequest):
 
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc))
+
 
 
