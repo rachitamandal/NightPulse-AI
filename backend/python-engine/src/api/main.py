@@ -1,4 +1,4 @@
-
+﻿
 """
 NightPulse AI - FastAPI Service
 Exposes validated analytics reports through REST API.
@@ -801,7 +801,7 @@ def get_single_answer(question_id: str):
 # --------------------------------------------------
 
 class AskRequest(BaseModel):
-    question: str = Field(min_length=3, max_length=500)
+    question: str = Field(min_length=1, max_length=500)
 
 
 @app.post("/api/v1/ask")
@@ -834,6 +834,7 @@ def ask_nightpulse(request: AskRequest):
 
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc))
+
 
 
 
