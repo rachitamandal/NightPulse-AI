@@ -133,12 +133,12 @@ if DARK:
     ]
 else:
     APP_GRADIENT = """
-        radial-gradient(ellipse at 5% 0%, rgba(79,140,255,0.10), transparent 35%),
-        radial-gradient(ellipse at 95% 5%, rgba(139,92,246,0.09), transparent 35%),
-        linear-gradient(135deg, #F2F6FF, #F9F7FF 55%, #F0FAFA)
+        radial-gradient(ellipse at 8% 0%, rgba(79,140,255,0.16), transparent 42%),
+        radial-gradient(ellipse at 92% 8%, rgba(139,92,246,0.14), transparent 42%),
+        linear-gradient(135deg, #EDF3FF 0%, #F5F0FF 55%, #EAF8F8 100%)
     """
-    SIDEBAR_GRADIENT = "linear-gradient(180deg, #F0F4FF, #F8F4FF)"
-    CARD_GRADIENT = "linear-gradient(135deg, #FFFFFF, #F1F5FF)"
+    SIDEBAR_GRADIENT = "linear-gradient(180deg, #EAF1FF, #F3EDFF 60%, #EDF8F7)"
+    CARD_GRADIENT = "linear-gradient(135deg, #FFFFFF, #EEF3FF 60%, #F5F0FF)"
     CARD_GRADIENTS = [
         "linear-gradient(135deg, #E8F1FF, #DCE8FF)",
         "linear-gradient(135deg, #F0E9FF, #E8DDFF)",
@@ -160,6 +160,11 @@ st.markdown(f"""
 section[data-testid="stSidebar"] {{
     background: {SIDEBAR_GRADIENT};
     border-right: 1px solid {BORDER};
+}}
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {{
+    color: {TEXT} !important;
+    opacity: 1 !important;
+    font-weight: 500 !important;
 }}
 .block-container {{
     padding-top: 2rem;
@@ -262,11 +267,96 @@ p, label, span {{
     margin-bottom: 0;
 }}
 div[data-testid="stRadio"] label {{
-    color: {TEXT};
+    color: {TEXT} !important;
+}}
+div[data-testid="stSelectbox"] [data-testid="stWidgetLabel"],
+div[data-testid="stSelectbox"] [data-testid="stWidgetLabel"] *,
+div[data-testid="stWidgetLabel"],
+div[data-testid="stWidgetLabel"] * {{
+    color: {TEXT} !important;
+    -webkit-text-fill-color: {TEXT} !important;
+    opacity: 1 !important;
 }}
 .stButton button {{
     border-radius: 10px;
+    background-color: {CARD_ALT} !important;
+    color: {TEXT} !important;
+    border: 1px solid {BORDER} !important;
+    font-weight: 600;
+    transition: all 0.2s ease;
 }}
+.stButton button:hover {{
+    background-color: {CARD} !important;
+    color: {TEXT} !important;
+    border-color: #4F8CFF !important;
+}}
+div[data-testid="stChatInput"] textarea {{
+    background-color: {CARD_ALT} !important;
+    color: {TEXT} !important;
+    border: 1px solid {BORDER} !important;
+}}
+div[data-testid="stChatInput"] textarea::placeholder {{
+    color: {MUTED} !important;
+    opacity: 1;
+}}
+div[data-testid="stChatInput"] button {{
+    color: {TEXT} !important;
+}}
+/* NightPulse AI chat contrast */
+div[data-testid="stChatMessage"] {{
+    background: {CARD_ALT} !important;
+    border: 1px solid {BORDER} !important;
+    border-radius: 14px !important;
+    padding: 14px 16px !important;
+    margin: 10px 0 !important;
+}}
+
+div[data-testid="stChatMessage"] *,
+div[data-testid="stChatMessage"] p,
+div[data-testid="stChatMessage"] li,
+div[data-testid="stChatMessage"] strong {{
+    color: {TEXT} !important;
+    -webkit-text-fill-color: {TEXT} !important;
+}}
+
+div[data-testid="stChatMessage"] code {{
+    background: {CARD} !important;
+    color: {TEXT} !important;
+}}
+
+div[data-testid="stButton"] button p,
+div[data-testid="stButton"] button span {{
+    color: {TEXT} !important;
+    -webkit-text-fill-color: {TEXT} !important;
+    opacity: 1 !important;
+}}
+
+div[data-testid="stChatInput"] {{
+    background: {CARD} !important;
+    border: 1px solid {BORDER} !important;
+    border-radius: 14px !important;
+}}
+
+div[data-testid="stChatInput"] textarea {{
+    caret-color: {TEXT} !important;
+    -webkit-text-fill-color: {TEXT} !important;
+}}
+
+div[data-testid="stAlert"] {{
+    background: {CARD_ALT} !important;
+    border: 1px solid {BORDER} !important;
+    border-radius: 13px !important;
+}}
+
+div[data-testid="stAlert"] p,
+div[data-testid="stAlert"] span,
+div[data-testid="stAlert"] [data-testid="stMarkdownContainer"],
+div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] * {{
+    color: {TEXT} !important;
+    -webkit-text-fill-color: {TEXT} !important;
+    opacity: 1 !important;
+}}
+
 div[data-testid="stPlotlyChart"] {{
     background: {CARD};
     border: 1px solid {BORDER};
@@ -318,11 +408,30 @@ def chart_theme(fig):
         template="plotly_dark" if DARK else "plotly_white",
         paper_bgcolor=BG,
         plot_bgcolor=PLOT_BG,
-        font=dict(color=TEXT),
+        font=dict(color=TEXT, family="Arial, sans-serif", size=12),
+        title=dict(font=dict(color=TEXT, size=16)),
         margin=dict(l=20, r=20, t=55, b=25),
-        legend=dict(bgcolor="rgba(0,0,0,0)"),
-        xaxis=dict(gridcolor=GRID, zerolinecolor=GRID),
-        yaxis=dict(gridcolor=GRID, zerolinecolor=GRID),
+        legend=dict(
+            bgcolor="rgba(0,0,0,0)",
+            font=dict(color=TEXT),
+        ),
+        xaxis=dict(
+            gridcolor=GRID,
+            zerolinecolor=GRID,
+            tickfont=dict(color=TEXT),
+            title_font=dict(color=TEXT),
+        ),
+        yaxis=dict(
+            gridcolor=GRID,
+            zerolinecolor=GRID,
+            tickfont=dict(color=TEXT),
+            title_font=dict(color=TEXT),
+        ),
+        hoverlabel=dict(
+            bgcolor=CARD,
+            bordercolor=BORDER,
+            font=dict(color=TEXT),
+        ),
     )
     return fig
 
@@ -338,13 +447,32 @@ def load_report():
     return response.json()
 
 
+@st.cache_data(ttl=3600, show_spinner=False)
+def fetch_cfo_recommendations(backend_url):
+    response = requests.post(
+        f"{backend_url}/api/v1/ask",
+        json={"question": "What are your top 3 CFO recommendations?"},
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json().get("answer", "")
+
+
 # ==================================================
 # SIDEBAR NAVIGATION
 # ==================================================
 
+def open_nightpulse_ai():
+    st.session_state["active_page"] = "Ask NightPulse AI"
+
+
+def select_dashboard_page():
+    st.session_state["active_page"] = st.session_state["main_navigation"]
+
+
 with st.sidebar:
     st.divider()
-    page = st.radio(
+    selected_page = st.radio(
         "MAIN MENU",
         [
             "Executive Overview",
@@ -352,8 +480,23 @@ with st.sidebar:
             "Profitability Dashboard",
             "Experiment Analysis",
             "Data Quality",
-            "Ask NightPulse AI",
         ],
+        key="main_navigation",
+        on_change=select_dashboard_page,
+    )
+
+    if "active_page" not in st.session_state:
+        st.session_state["active_page"] = selected_page
+
+    page = st.session_state["active_page"]
+
+    st.divider()
+    st.markdown("### AI ASSISTANT")
+    st.button(
+        "Ask NightPulse AI",
+        key="sidebar_ask_ai",
+        on_click=open_nightpulse_ai,
+        use_container_width=True,
     )
     st.divider()
     st.markdown("### Platform Status")
@@ -388,12 +531,24 @@ except Exception as error:
 # HEADER
 # ==================================================
 
-st.markdown("""
-<div class="hero">
-    <h1>🌙 NightPulse AI</h1>
-    <p>Night-time Delivery Analytics & Decision Intelligence</p>
-</div>
-""", unsafe_allow_html=True)
+header_col, quick_ai_col = st.columns([5, 1.6])
+
+with header_col:
+    st.markdown("""
+    <div class="hero">
+        <h1>NightPulse AI</h1>
+        <p>Night-time Delivery Analytics & Decision Intelligence</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+with quick_ai_col:
+    st.write("")
+    st.button(
+        "Ask NightPulse AI",
+        key="header_ask_ai",
+        on_click=open_nightpulse_ai,
+        use_container_width=True,
+    )
 
 window = report.get("analysis_window", {})
 if isinstance(window, dict):
@@ -452,7 +607,7 @@ if page == "Executive Overview":
             metric_card(*item)
 
     st.divider()
-    st.subheader("ðŸ™ï¸ City-wise Net GMV")
+    st.subheader("\U0001F4CA\uFE0F City-wise Net GMV")
 
     if q2:
         fig = px.bar(
@@ -487,7 +642,24 @@ if page == "Executive Overview":
         )
 
     if q7:
-        st.warning(f"Lowest night contribution per order city: {q7}")
+        st.markdown(
+            f"""
+            <div style="
+                background: {CARD_ALT};
+                color: {TEXT};
+                border: 1px solid {BORDER};
+                border-left: 4px solid {COLORS[2]};
+                border-radius: 10px;
+                padding: 14px 16px;
+                font-size: 14px;
+                line-height: 1.65;
+                font-weight: 500;
+            ">
+                Lowest night contribution per order city: {q7}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
     if q9:
         c1, c2 = st.columns(2)
@@ -503,9 +675,25 @@ if page == "Executive Overview":
                 f"{q9['day']['refund_rate_percentage']}%",
                 accent="green",
             )
+    st.divider()
+    st.subheader("💡 Top 3 CFO Recommendations")
+
+    try:
+        with st.spinner("Generating CFO recommendations..."):
+            cfo_recommendations = fetch_cfo_recommendations(BACKEND_URL)
+
+        if cfo_recommendations:
+            st.markdown(cfo_recommendations)
+        else:
+            st.warning("CFO recommendations are currently unavailable.")
+    except requests.exceptions.RequestException:
+        st.warning("Unable to load CFO recommendations. Please try again later.")
+
 
 
 # ==================================================
+    st.divider()
+
 # 2. NIGHT VS DAY ANALYSIS
 # ==================================================
 
@@ -564,9 +752,24 @@ elif page == "Night vs Day Analysis":
                 accent="green",
             )
 
-    st.info(
-        "Night Share and Night Repeat Rate are currently unavailable "
-        "because their report answers are null."
+    st.markdown(
+        f"""
+        <div style="
+            background: {CARD_ALT};
+            color: {TEXT};
+            border: 1px solid {BORDER};
+            border-left: 4px solid {COLORS[2]};
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 14px;
+            line-height: 1.65;
+            font-weight: 500;
+        ">
+            Night Share and Night Repeat Rate are currently unavailable
+            because their report answers are null.
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
 
@@ -756,7 +959,7 @@ A negative final contribution does not mean each night order is intrinsically un
 
         st.caption(
             "Night-store fixed costs are allocated equally "
-            "across 00:00â€“04:00 for hourly reporting."
+            "across 00:00\u201304:00 for hourly reporting."
         )
 
         # Hourly order volume
@@ -796,7 +999,24 @@ A negative final contribution does not mean each night order is intrinsically un
         st.plotly_chart(chart_theme(fig), width="stretch")
 
     if q7:
-        st.warning(f"Lowest night contribution per order city: {q7}")
+        st.markdown(
+            f"""
+            <div style="
+                background: {CARD_ALT};
+                color: {TEXT};
+                border: 1px solid {BORDER};
+                border-left: 4px solid {COLORS[2]};
+                border-radius: 10px;
+                padding: 14px 16px;
+                font-size: 14px;
+                line-height: 1.65;
+                font-weight: 500;
+            ">
+                Lowest night contribution per order city: {q7}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
 
 
@@ -997,7 +1217,7 @@ A negative final contribution does not mean each night order is intrinsically un
 
             st.caption(
                 "Fixed night-store costs include zero-order store-nights. "
-                "Hourly allocation is divided equally across 00:00â€“03:00. "
+                "Hourly allocation is divided equally across 00:00\u201303:00. "
                 "Repeat rate is calculated within the selected data segment."
             )
 
@@ -1109,7 +1329,24 @@ elif page == "Experiment Analysis":
                 accent="blue",
             )
 
-        st.info(q12.get("interpretation_note", ""))
+        st.markdown(
+            f"""
+            <div style="
+                background: {CARD_ALT};
+                color: {TEXT};
+                border: 1px solid {BORDER};
+                border-left: 4px solid {COLORS[2]};
+                border-radius: 10px;
+                padding: 14px 16px;
+                font-size: 14px;
+                line-height: 1.65;
+                font-weight: 500;
+            ">
+                {q12.get("interpretation_note", "")}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
 
 # ==================================================
@@ -1117,7 +1354,7 @@ elif page == "Experiment Analysis":
 # ==================================================
 
 elif page == "Data Quality":
-    st.subheader("ðŸ›¡ï¸ Data Quality & Validation")
+    st.subheader("\U0001F6E1\uFE0F Data Quality & Validation")
     st.caption("Monitor the reliability of your analytics data.")
 
     q10 = answer(answers, "Q10_duplicate_order_rows_removed")
@@ -1158,11 +1395,12 @@ elif page == "Data Quality":
 
     if isinstance(notes, list):
         for note in notes:
-            st.write(f"â€¢ {note}")
+            st.write(f"\u2022 {note}")
     else:
         st.write(notes)
 
 
+# ==================================================
 # ==================================================
 # ASK NIGHTPULSE AI
 # ==================================================
@@ -1193,7 +1431,11 @@ elif page == "Ask NightPulse AI":
     cols = st.columns(2)
     for index, question in enumerate(suggested_questions):
         with cols[index % 2]:
-            if st.button(question, key=f"ask_suggestion_{index}", use_container_width=True):
+            if st.button(
+                question,
+                key=f"ask_suggestion_{index}",
+                use_container_width=True,
+            ):
                 st.session_state["nightpulse_pending_question"] = question
 
     if "nightpulse_chat_history" not in st.session_state:
@@ -1263,13 +1505,12 @@ elif page == "Ask NightPulse AI":
         )
 
 
-# ==================================================
 # FOOTER
 # ==================================================
 
 st.divider()
 st.caption("🌙 NightPulse AI | Business Intelligence & Decision Platform")
-st.caption("Python Analytics Engine â€¢ FastAPI â€¢ Streamlit â€¢ Plotly")
+st.caption("Python Analytics Engine \u2022 FastAPI \u2022 Streamlit \u2022 Plotly")
 
 
 
