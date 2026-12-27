@@ -18,7 +18,7 @@ API_URL = f"{BACKEND_URL}/api/v1/analytics"
 DRILLDOWN_API_URL = f"{BACKEND_URL}/api/v1/drilldown"
 
 st.set_page_config(
-    page_title="NightPulse AI",
+    page_title="ZIPPTO NIGHT OWL",
     page_icon="🌙",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -32,7 +32,7 @@ if "theme_mode" not in st.session_state:
     st.session_state.theme_mode = "Dark"
 
 with st.sidebar:
-    st.markdown("## 🌙 NightPulse AI")
+    st.markdown("## ZIPPTO NIGHT OWL")
     st.caption("Business Intelligence Platform")
     st.divider()
     st.markdown("### Appearance")
@@ -463,7 +463,7 @@ def fetch_cfo_recommendations(backend_url):
 # ==================================================
 
 def open_nightpulse_ai():
-    st.session_state["active_page"] = "Ask NightPulse AI"
+    st.session_state["active_page"] = "Ask ZIPPTO AI"
 
 
 def select_dashboard_page():
@@ -493,7 +493,7 @@ with st.sidebar:
     st.divider()
     st.markdown("### AI ASSISTANT")
     st.button(
-        "Ask NightPulse AI",
+        "Ask ZIPPTO AI",
         key="sidebar_ask_ai",
         on_click=open_nightpulse_ai,
         use_container_width=True,
@@ -504,7 +504,7 @@ with st.sidebar:
     st.caption("🟢 FastAPI Integration")
     st.caption("🟢 Streamlit Dashboard")
     st.divider()
-    st.caption("NIGHTPULSE AI")
+    st.caption("ZIPPTO NIGHT OWL")
     st.caption("Business Intelligence Platform")
 
 
@@ -536,7 +536,7 @@ header_col, quick_ai_col = st.columns([5, 1.6])
 with header_col:
     st.markdown("""
     <div class="hero">
-        <h1>NightPulse AI</h1>
+        <h1>ZIPPTO NIGHT OWL</h1>
         <p>Night-time Delivery Analytics & Decision Intelligence</p>
     </div>
     """, unsafe_allow_html=True)
@@ -544,7 +544,7 @@ with header_col:
 with quick_ai_col:
     st.write("")
     st.button(
-        "Ask NightPulse AI",
+        "Ask ZIPPTO AI",
         key="header_ask_ai",
         on_click=open_nightpulse_ai,
         use_container_width=True,
@@ -676,6 +676,74 @@ if page == "Executive Overview":
                 accent="green",
             )
     st.divider()
+    # Overall modeled operating contribution
+    if q6 and q6.get("day") and q6.get("night"):
+        day_contribution = q6["day"].get("contribution_margin_inr")
+        night_contribution = q6["night"].get("contribution_margin_inr")
+
+        if day_contribution is not None and night_contribution is not None:
+            total_contribution = float(day_contribution) + float(night_contribution)
+            operating_position = (
+                "Surplus" if total_contribution > 0
+                else "Deficit" if total_contribution < 0
+                else "Break-even"
+            )
+            contribution_amount = money(total_contribution)
+            contribution_accent = "green" if total_contribution >= 0 else "orange"
+        else:
+            operating_position = "N/A"
+            contribution_amount = "N/A"
+            contribution_accent = "blue"
+    else:
+        operating_position = "N/A"
+        contribution_amount = "N/A"
+        contribution_accent = "blue"
+
+    with st.container(border=True):
+        st.markdown("#### Overall Operating Contribution")
+        c1, c2 = st.columns(2)
+        with c1:
+            metric_card("Operating Position", operating_position, "Combined day and night contribution", contribution_accent)
+        with c2:
+            metric_card("Total Operating Contribution", contribution_amount, "Day + Night modeled contribution", contribution_accent)
+        st.caption(
+            "Modeled contribution, not actual company profit/loss. Excludes daytime store fixed costs and other company-wide expenses."
+        )
+   
+    # Dynamic Executive Verdict
+    night_final_contribution = (
+        q6.get("night", {}).get("contribution_margin_inr")
+        if q6 and isinstance(q6.get("night"), dict)
+        else None
+    )
+
+    st.divider()
+    with st.container(border=True):
+        st.markdown("### Executive Verdict")
+
+        if night_final_contribution is None:
+            st.markdown('<div style="background:#263449;color:#FFFFFF;padding:12px 16px;border-left:5px solid #F59E0B;border-radius:8px;font-weight:800;">BUSINESS DECISION UNAVAILABLE</div>', unsafe_allow_html=True)
+            st.write("Night contribution data is unavailable. A reliable launch decision cannot be generated.")
+        elif float(night_final_contribution) < 0:
+            st.markdown('<div style="background:#3B2630;color:#FFFFFF;padding:12px 16px;border-left:5px solid #FF6B6B;border-radius:8px;font-weight:800;">OPTIMIZE BEFORE SCALING</div>', unsafe_allow_html=True)
+            st.markdown(
+                "Night operations currently show a negative contribution after "
+                "allocated night-store fixed costs. Improve unit economics and "
+                "control costs before expanding operations."
+            )
+        else:
+            st.markdown('<div style="background:#173A35;color:#FFFFFF;padding:12px 16px;border-left:5px solid #34D399;border-radius:8px;font-weight:800;">CONTROLLED SCALING MAY BE CONSIDERED</div>', unsafe_allow_html=True)
+            st.markdown(
+                "Night operations currently show a positive contribution after "
+                "allocated night-store fixed costs. Validate sustained performance "
+                "and complete operating expenses before expanding."
+            )
+
+        st.caption(
+            "Based on night contribution after allocated night-store fixed costs. "
+            "This is not company-wide net profit/loss. Experiment treatment costs are excluded."
+        )
+
     st.subheader("💡 Top 3 CFO Recommendations")
 
     try:
@@ -688,6 +756,7 @@ if page == "Executive Overview":
             st.warning("CFO recommendations are currently unavailable.")
     except requests.exceptions.RequestException:
         st.warning("Unable to load CFO recommendations. Please try again later.")
+
 
 
 
@@ -1405,18 +1474,55 @@ elif page == "Data Quality":
 # ASK NIGHTPULSE AI
 # ==================================================
 
-elif page == "Ask NightPulse AI":
-    st.title("Ask NightPulse AI")
-    st.caption(
-        "Your AI business analyst — ask questions about "
-        "night operations, profitability, experiments and growth."
-    )
+elif page == "Ask ZIPPTO AI":
+    st.markdown("""
+    <style>
+    .np-ai-hero {
+        background: linear-gradient(115deg, #101b3b 0%, #202b52 52%, #30294f 100%);
+        border: 1px solid rgba(153, 174, 255, 0.20);
+        border-radius: 18px;
+        padding: 30px 32px 24px 32px;
+        margin: 8px 0 22px 0;
+        box-shadow: 0 8px 28px rgba(5, 12, 35, 0.22);
+    }
+    .np-ai-hero h1 {
+        color: #f5f7ff !important;
+        font-size: 2.15rem;
+        font-weight: 750;
+        margin: 0 0 10px 0;
+        letter-spacing: -0.6px;
+    }
+    .np-ai-hero .np-ai-subtitle {
+        color: #d0dcff !important;
+        font-size: 1.02rem;
+        line-height: 1.65;
+        margin: 0;
+    }
+    .np-ai-note {
+        background: rgba(220, 228, 255, 0.07);
+        border: 1px solid rgba(190, 205, 255, 0.17);
+        border-radius: 10px;
+        padding: 12px 15px;
+        margin-top: 20px;
+        color: #e0e7fa !important;
+        font-size: 0.88rem;
+        line-height: 1.6;
+    }
+    </style>
+    <div class="np-ai-hero">
+        <h1>Ask ZIPPTO AI</h1>
+        <p class="np-ai-subtitle">
+            Your AI business analyst ? ask questions about
+            night operations, profitability, experiments and growth.
+        </p>
+        <div class="np-ai-note">
+            Answers are generated using ZIPPTO's verified analytics report.
+            AI recommendations are decision support, not a substitute for
+            business validation.
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
-    st.info(
-        "Answers are generated using NightPulse's verified analytics report. "
-        "AI recommendations are decision support, not a substitute for "
-        "business validation."
-    )
 
     suggested_questions = [
         "Why are night operations unprofitable after store costs?",
@@ -1464,7 +1570,7 @@ elif page == "Ask NightPulse AI":
             st.markdown(question)
 
         with st.chat_message("assistant"):
-            with st.spinner("NightPulse AI is analysing your business data..."):
+            with st.spinner("ZIPPTO AI is analysing your business data..."):
                 try:
                     response = requests.post(
                         f"{BACKEND_URL}/api/v1/ask",
@@ -1496,7 +1602,7 @@ elif page == "Ask NightPulse AI":
 
                 except requests.exceptions.RequestException:
                     ai_answer = (
-                        "Could not connect to the NightPulse AI backend."
+                        "Could not connect to the ZIPPTO AI backend."
                     )
                     st.error(ai_answer)
 
