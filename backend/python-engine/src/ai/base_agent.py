@@ -107,6 +107,8 @@ SPECIAL CFO RECOMMENDATION MODE:
                 result = json.loads(response.read().decode("utf-8"))
 
             candidates = result.get("candidates", [])
+            print("GEMINI FINISH REASON:", candidates[0].get("finishReason") if candidates else "NO CANDIDATE")
+            print("GEMINI USAGE:", result.get("usageMetadata", {}))
             if not candidates:
                 raise RuntimeError("Gemini returned no answer.")
 
@@ -145,5 +147,6 @@ SPECIAL CFO RECOMMENDATION MODE:
             raise RuntimeError(
                 "Gemini request timed out. Please try again."
             ) from None
+
 
 
