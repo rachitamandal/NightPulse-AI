@@ -1,4 +1,4 @@
-import json
+﻿import json
 import os
 import urllib.error
 import urllib.request
@@ -88,7 +88,7 @@ SPECIAL CFO RECOMMENDATION MODE:
             ],
             "generationConfig": {
                 "temperature": 0.2,
-                "maxOutputTokens": 800
+                "maxOutputTokens": 1400
             }
         }
 
@@ -145,4 +145,5 @@ SPECIAL CFO RECOMMENDATION MODE:
             raise RuntimeError(
                 "Gemini request timed out. Please try again."
             ) from None
+
 
